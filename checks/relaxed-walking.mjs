@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as THREE from '../dist/three.module.js';
+import {walkingCarryPose,relaxedWalking} from '../dist/arm-pose.js';
+import {createArmRig} from '../dist/arm-rig.js';
+import {createPlayer} from '../dist/player-model.js';
+const mat=new THREE.MeshStandardMaterial(),rig=createArmRig(mat,mat,mat),dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));let min=Infinity,max=-Infinity;
+for(let cycle=0;cycle<6;cycle+=.05){const rest=walkingCarryPose(cycle),pose=rig.pose(0,1,'regular',1,1,cycle);assert.ok(rest.shaft[1]<-.97,'racket dangles toward floor');assert.ok(pose.head[1]>.25&&pose.head[1]<.35);assert.ok(pose.wrist[0]<-.35,'racket hand stays beside thigh');for(const p of [rest.right,rest.left]){assert.ok(Math.abs(dist(p.shoulder,p.elbow)-.34)<1e-8);assert.ok(Math.abs(dist(p.elbow,p.wrist)-.36)<1e-8);}rig.root.updateMatrixWorld(true);const center=rig.root.getObjectByName('racket-head').getWorldPosition(new THREE.Vector3());assert.ok(dist(center.toArray(),pose.head)<1e-7);const bounds=new THREE.Box3().setFromObject(rig.root);assert.ok(bounds.min.y>.02,'dangling racket clears floor');min=Math.min(min,rest.right.wrist[2]);max=Math.max(max,rest.right.wrist[2]);}assert.ok(max-min>.1,'racket arm gently swings with walking');
+for(const mode of ['ready','between','serveWalk']){assert.ok(relaxedWalking(mode,1));assert.ok(!relaxedWalking(mode,0));}for(const mode of ['rally','serveToss','intro'])assert.ok(!relaxedWalking(mode,3));assert.ok(relaxedWalking('pointEnd',0,true));
+const model=createPlayer(new THREE.Scene(),'#eee',mat);const support=model.detailRig.poseSupport(1,0,1,0,null,1,.7);assert.ok(support.wrist[1]<.72,'free arm hangs naturally instead of bracing racket');
+const game=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8');assert.ok(game.includes('relaxedWalking(mode,p.motionSpeed,!!endChange)'));assert.ok(game.includes('p.readyBlend,carry,p.walk'));assert.ok(game.includes('servicePose?.left,carry,p.walk'));console.log('Passed one-hand lowered carry, gentle arm sway, racket floor clearance, fixed arm lengths, relaxed free hand, walking/ready transitions and unchanged rally stance.');

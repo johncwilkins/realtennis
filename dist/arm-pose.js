@@ -15,3 +15,7 @@ export function armTo(shoulder,desired,pole=[-.6,-.2,0]){const delta=sub(desired
 // The free arm balances the shoulder turn, then releases as the racket comes through.
 export function supportArmPose(ready=0,phase=0,hand=1,celebrate=0){const w=clamp(ready,0,1),p=clamp(phase,-1,1),rest=[.30,1.06,.22],back=hand<0?[.24,1.34,-.56]:[.46,1.17,.12],follow=hand<0?[.48,1.2,.04]:[.14,1.17,.34];let desired=p<0?lerp(rest,back,-p):lerp(rest,follow,p);desired=lerp(desired,[.045,.91,.38],w);desired=lerp(desired,[.32,1.66,.20],clamp(celebrate,0,1));return armTo([.235,1.28,0],desired,[.6,-.2,hand<0?-.3:.1]);}
 
+
+export function relaxedWalking(mode,speed,changingEnds=false){return changingEnds||(['ready','between','serveWalk'].includes(mode)&&speed>.12);}
+// One hand carries the racket beside the thigh, head hanging just clear of the floor.
+export function walkingCarryPose(cycle=0){const sway=Math.sin(cycle*3.8),right=armTo([-.22,1.34,0],[-.39,.76,.04+sway*.055],[-1,-.05,.10]),left=armTo([.235,1.28,0],[.32,.66,-.04-sway*.08],[1,-.1,.05]),shaft=scale([-.13,-.98,.06+sway*.10],1/Math.hypot(.13,.98,.06+sway*.10));return {right,left,shaft,head:add(right.wrist,scale(shaft,.45))};}
