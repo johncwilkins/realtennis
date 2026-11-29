@@ -1,3 +1,4 @@
+import {ACCESS_DOOR_Z} from './end-change.js';
 import {buildAlumniGym} from './alumni-gym.js';
 import {buildRusticCourt,RUSTIC_IDS} from './rustic-courts.js';
 import {buildHeritageCourt,HERITAGE_IDS,setHeritageWallUV} from './heritage-courts.js';
@@ -37,12 +38,12 @@ const floorMat=material('#ddc59c',floorMap,.72),floor=box(10,.18,L-.27,0,-.12,(L
 for(const [za,zb] of [[L,C.tambourStart],[C.tambourStart,C.tambourEnd],[C.tambourEnd,-L]]){const xa=wallX(za),xb=wallX(zb);const face=surface([[xa,0,za],[xb,0,zb],[xb,3.4,zb],[xa,3.4,za]],lower);targets.push(face);solids.push(face);mainWalls.push(face);upperWall(za,zb);mainUpper.push(line([[xa-.01,6.4,za],[xb-.01,6.4,zb]],'#79483c'));mainUpper.at(-1).material.userData.courtRole='out';}
 const galleryUpper=box(.2,4.2,2*L,C.roofOuterX-.1,5.5,0,upper);
 const galleryWall=material('#cfb99a',plasterMap),galleryFloor=material('#b08a58',woodMap),galleryFrame=material('#493325',woodMap);const galleryGlow=new THREE.MeshStandardMaterial({color:'#ffe1ab',emissive:'#ffc476',emissiveIntensity:.7,roughness:1});
-const galleries=[];for(const g of GALLERIES){const {z,halfWidth:w,width}=g;const bay=width+.10;
+const accessDoors=[];const galleries=[];for(const g of GALLERIES){const {z,halfWidth:w,width}=g;const bay=width+.10;
  box(.18,1.4,bay,-8.08,1.65,z,galleryWall);box(3.05,.1,bay,-6.55,1.0,z,galleryFloor);box(3.05,.12,bay,-6.55,2.25,z,galleryWall);for(const dz of [-w-.05,w+.05])box(3.05,1.4,.1,-6.55,1.65,z+dz,galleryWall);
  box(.55,.12,width-.15,-7.45,1.20,z,galleryFrame);box(.1,.50,width-.15,-7.7,1.40,z,galleryFrame);box(.03,.20,width*.65,-7.96,1.95,z,galleryGlow);const lamp=new THREE.PointLight('#ffd39a',4.5,4,2);lamp.position.set(-6.8,1.85,z);scene.add(lamp);
- box(.25,1.05,bay,-5.04,.525,z,lower);box(.27,.10,bay,-5.04,2.20,z,lower);for(const dz of [-w-.06,w+.06])box(.34,2.25,.12,-5.04,1.125,z+dz,galleryFrame);box(.4,.07,width,-5.12,1.05,z,wood);
+ if(g.name!=='Door')box(.25,1.05,bay,-5.04,.525,z,lower);box(.27,.10,bay,-5.04,2.20,z,lower);for(const dz of [-w-.06,w+.06])box(.34,2.25,.12,-5.04,1.125,z+dz,galleryFrame);if(g.name!=='Door')box(.4,.07,width,-5.12,1.05,z,wood);
  const back=surface([[-7.97,g.low,z-w],[-7.97,g.low,z+w],[-7.97,g.high,z+w],[-7.97,g.high,z-w]],galleryWall);targets.push(back);galleries.push({...g});
- for(let h=g.low+.1;h<g.high;h+=.20)line([[-5.21,h,z-w],[-5.21,h,z+w]],'#514133',.45);for(let dz=-w+.08;dz<w;dz+=.24)line([[-5.2,g.low,z+dz],[-5.2,g.high,z+dz]],'#514133',.38);
+ if(g.name!=='Door')for(let h=g.low+.1;h<g.high;h+=.20)line([[-5.21,h,z-w],[-5.21,h,z+w]],'#514133',.45);if(g.name!=='Door')for(let dz=-w+.08;dz<w;dz+=.24)line([[-5.2,g.low,z+dz],[-5.2,g.high,z+dz]],'#514133',.38);
  if(g.win)label('WINNING GALLERY',-4.86,2.19,z,1.7,-Math.PI/2);}
 box(.35,2.25,2.05,-5.03,1.125,0,lower);const galleryEnd=GALLERY_BAYS.at(-1).z+GALLERY_BAYS.at(-1).halfWidth;for(const side of [-1,1])box(.25,2.25,(side<0?C.endRoofInner:L)-galleryEnd,-5.04,1.125,side*((side<0?C.endRoofInner:L)+galleryEnd)/2,lower);
 // Each penthouse is specified by its actual top surface, high at the wall and low at the playing edge.
@@ -98,6 +99,10 @@ for(const z of WINDOW_CENTRES){const x=wallX(z)-.02;for(const dz of [-.85,.85])b
  for(const corners of windowPatches(x,z)){const patch=surface(corners,sunlight);patch.castShadow=false;patch.receiveShadow=false;patch.renderOrder=1;patch.userData.windowLight=true;}}
 for(let i=0;i<80;i++){const z=rnd()*23-11.5,y=.35+rnd()*1.45,x=wallX(z)-.006;const wear=material('#b6b9a0');wear.transparent=true;wear.opacity=.025+rnd()*.06;surface([[x,y,z],[x,y,z+.025+rnd()*.2],[x,y+.025,z+.1],[x,y+.025,z]],wear);}
 mainDetails.push(...scene.children.slice(detailStart));
+
+// Full-height access leaves in the existing Door Gallery bays, one on each half.
+for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(-4.89,0,side*ACCESS_DOOR_Z-.55);scene.add(pivot);const leaf=new THREE.Mesh(new THREE.BoxGeometry(.055,2.08,1.10),wood);leaf.position.set(0,1.04,.55);leaf.castShadow=true;pivot.add(leaf);const knob=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),gold);knob.position.set(.06,1.02,.98);pivot.add(knob);const threshold=box(.42,.035,1.10,-5.0,.005,side*ACCESS_DOOR_Z,wood);accessDoors.push(pivot);}
+function updateAccessDoors(dt,open){for(const door of accessDoors)door.rotation.y+=((open?-Math.PI/2:0)-door.rotation.y)*(1-Math.exp(-Math.max(0,dt)*10));}
 // Alternative high window bands, with open bays rather than luminous paint over a wall.
 const clerestory=new THREE.Group(),timberEnds=[],viewingEnds=[];scene.add(clerestory);
 const addTo=(group,o)=>{group.add(o);return o;};
@@ -135,6 +140,6 @@ function catchOpeningBall(ball,end){const g=end==='service'?C.dedans:C.grille,si
 function racketContact(){if(schemeId==='10')themedVenues['10'].racketContact();}
 function startSessionMotif(){themedVenues['10'].startSession();}
 function gameFinished(result){themedVenues['10'].gameFinished(result);}
-return {racketContact,startSessionMotif,gameFinished,mainWalls,catchOpeningBall,themedVenues,flashImpact,updateImpacts,clearImpacts,windowSchemes,endGuides,setScheme,setView,setEndView,reactToPoint,updateBalls,collectBall,floor,targets,labels,galleries,roofEnds,wallEnds,box,mat:material,wood,trim,gold,lineMat,netHeight};
+return {updateAccessDoors,racketContact,startSessionMotif,gameFinished,mainWalls,catchOpeningBall,themedVenues,flashImpact,updateImpacts,clearImpacts,windowSchemes,endGuides,setScheme,setView,setEndView,reactToPoint,updateBalls,collectBall,floor,targets,labels,galleries,roofEnds,wallEnds,box,mat:material,wood,trim,gold,lineMat,netHeight};
 }
 
