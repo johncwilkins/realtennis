@@ -35,7 +35,7 @@ export function contactShot(ball,player,side,power,preferredHand=0,kind='regular
  // A broad straight window sits just in front of the body. Small late/early changes
  // steer smoothly without requiring a ball behind the hips.
  // Forward and right are relative to the player's end, so direction remains correct after changing ends.
- const ahead=(ball.z-player.z)*-side,right=(ball.x-player.x)*side,hand=Math.abs(right)<.2&&preferredHand?preferredHand:right<0?-1:1;const center=.25,straightBand=.30+.06*clamp((accuracy-50)/50,0,1),offset=ahead-center;const timingError=Math.sign(offset)*Math.max(0,Math.abs(offset)-straightBand);const steer=-hand*clamp(timingError/.65,-1,1),angle=steer*(side*steer>0?.48:.42);const speed=10+12*clamp(power,0,1)**.85;
+ const ahead=(ball.z-player.z)*-side,right=(ball.x-player.x)*side,hand=Math.abs(right)<.2&&preferredHand?preferredHand:right<0?-1:1;const center=.25,straightBand=.30+.06*clamp((accuracy-50)/50,0,1),offset=ahead-center;const timingError=Math.sign(offset)*Math.max(0,Math.abs(offset)-straightBand);const steer=-hand*clamp(timingError/.65,-1,1),angle=steer*(side*steer>0?.48:.32);const speed=10+12*clamp(power,0,1)**.85;
  // Launch from the racket face, without a net-height solver or clearance correction.
  const loft=kind==='lob',depthLift=clamp((Math.abs(ball.z)-6)*.60,0,6),lowLift=clamp((.85-ball.y)*4,-2.5,3);
  const powerDrive=kind==='power-drive',drive=kind==='drive'||powerDrive,p=clamp(power,0,1);let elevation=clamp((drive?10:11.5)+depthLift+lowLift+clamp(ahead,-1.6,1.6)*1.2,drive?6:8,22);
