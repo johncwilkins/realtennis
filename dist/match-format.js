@@ -7,5 +7,5 @@ export function startingGames(config,sets=[0,0]){
 }
 export function formatDescription(config){
  const f=matchConfig(config);
- return `First to 6 games · ${f.bestOf===1?'one set':'best of '+f.bestOf+' sets'} · ${f.decidingSetAtTwoAll?'deciding set starts 2–2':'all sets start 0–0'} · ${f.noAd?'no-ad; deuce in set-winning games':'deuce in every game'}`;
+ return `First to 6 games · ${f.bestOf===1?'one set':'best of '+f.bestOf+' sets'} · ${f.decidingSetAtTwoAll?'deciding set starts 2–2':'all sets start 0–0'} · ${f.noAd?'no-ad; deuce at 5–5':'deuce in every game'}`;
 }

@@ -32,7 +32,7 @@ for(const winner of [0,1]){
 const chase=new Match();chase.points=[3,3];const server=chase.servicePlayer;
 assert.equal(chase.fall({end:'service',distance:2,striker:0}).changed,true);assert.equal(chase.servicePlayer,1-server);assert.equal(chase.playing.length,1);
 assert.equal(chase.fall({end:'service',distance:1,striker:1}).kind,'game');assert.deepEqual(chase.games,[2,3]);
-for(const games of [[5,0],[0,5],[5,4],[4,5],[5,5]])for(const winner of [0,1]){
+for(const games of [[5,5]])for(const winner of [0,1]){
  const m=new Match();m.games=[...games];assert.equal(m.usesDeuce(),true);
  for(let i=0;i<3;i++){m.finishPoint(0);m.finishPoint(1);}assert.equal(m.gamePoint(),false);
  m.finishPoint(winner);assert.equal(m.score(winner),'AD');assert.deepEqual(m.games,games);
@@ -56,4 +56,15 @@ for(const noAd of [false,true])for(const decidingSetAtTwoAll of [false,true]){
 const legacy=new Tournament({entrants}).toJSON();legacy.config={gamesToSet:3,bestOf:1};const migrated=Tournament.fromJSON(legacy);assert.deepEqual(migrated.config,matchConfig());
 const html=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');assert.ok(!html.includes('id="gamesToSet"'));for(const id of ['noAd','decidingSetAtTwoAll'])assert.match(html,new RegExp(`id="${id}" checked`));
 assert.deepEqual(startingGames({bestOf:5},[2,1]),[0,0]);assert.deepEqual(startingGames({bestOf:5},[2,2]),[2,2]);
-console.log('Passed: six-game sets, all deciding-set formats, no-ad points and chase changes, mandatory final-game deuce, opt-outs, saved/legacy settings and tournament simulation/persistence.');
+console.log('Passed: six-game sets, all deciding-set formats, no-ad points and chase changes, mandatory deuce only at 5–5, opt-outs, saved/legacy settings and tournament simulation/persistence.');
+
+// Before 5–5, even a potential set-winning game remains no-ad.
+for(const games of [[0,0],[2,2],[4,4],[5,0],[0,5],[5,4],[4,5]])for(const winner of [0,1]){
+ const m=new Match();m.games=[...games];assert.equal(m.usesDeuce(),false);
+ for(let i=0;i<3;i++){m.finishPoint(0);m.finishPoint(1);}assert.equal(m.gamePoint(),true);
+ const result=m.finishPoint(winner);assert.deepEqual(m.points,[0,0]);assert.equal(m.games[winner],games[winner]+1);
+ assert.equal(result.kind,games[winner]===5?'match':'game');
+ if(m.winner===null)assert.equal(m.usesDeuce(),m.games.every(g=>g===5));
+}
+const transition=new Match();transition.games=[5,4];game(transition,1);assert.deepEqual(transition.games,[5,5]);assert.equal(transition.usesDeuce(),true);
+console.log('Passed: no-ad at 5–0 and 5–4 on either side; winning the fourth point can finish a set; deuce begins only at 5–5.');

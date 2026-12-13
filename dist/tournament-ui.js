@@ -1,4 +1,4 @@
-import {formatDescription} from './match-format.js';
+import {formatDescription} from './match-format.js?v=five-all-20261213';
 import {ROSTER,getCharacter} from './roster.js';
 import {COURT_SCHEMES} from './court-schemes.js';
 import {Tournament,TOURNAMENT_ROUNDS,loadTournament,saveTournament} from './tournament.js?v=club-scoring-20261213';

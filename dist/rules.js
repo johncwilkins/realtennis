@@ -1,8 +1,8 @@
 import {COURT} from './court-geometry.js';
-import {matchConfig,startingGames} from './match-format.js';
+import {matchConfig,startingGames} from './match-format.js?v=five-all-20261213';
 export class Match {
  constructor(config={}){Object.assign(this,matchConfig(config));this.sets=[0,0];this.completedSets=[];this.points=[0,0];this.games=startingGames(this,this.sets);this.servicePlayer=Math.random()<.5?0:1;this.chases=[];this.playing=[];this.winner=null;}
- usesDeuce(){return !this.noAd||this.games.some(g=>g>=this.gamesToSet-1);}
+ usesDeuce(){return !this.noAd||this.games.every(g=>g===this.gamesToSet-1);}
  score(i){const a=this.points[i],b=this.points[1-i];return a>=3&&b>=3?(a===b?'40':a>b?'AD':'40'):['0','15','30','40'][a]||'40';}
  gamePoint(){return this.points.some((p,i)=>p>=3&&(p>this.points[1-i]||!this.usesDeuce()));}
  checkChange(){if(this.winner!==null)return false;if(!this.playing.length&&this.chases.length&&(this.chases.length>=2||this.gamePoint())){this.playing=this.chases.splice(0);this.servicePlayer=1-this.servicePlayer;return true;}return false;}
