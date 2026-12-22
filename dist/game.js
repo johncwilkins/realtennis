@@ -1,4 +1,4 @@
-import {setupPointReplay} from './replay-ui.js?v=replay-framing-20261222';
+import {setupPointReplay} from './replay-ui.js?v=solid-replay-20261222';
 let pointReplay=null;
 import {chaseLeaveDecision} from './chase-defence.js';
 import {PlayAnalytics} from './play-analytics.js';
@@ -27,7 +27,7 @@ import {fistPump,showVictory as showMatchVictory} from './celebration.js';
 import {saveCourtScheme} from './court-schemes.js';
 import {Match} from './rules.js?v=five-all-20261213';
 import {SoftwareRenderer} from './software.js';
-import {buildCourt} from './court.js?v=point-replay-20261222';
+import {buildCourt} from './court.js?v=solid-replay-20261222';
 import {COURT as C,playDepth,sideRoofHeight,endRoofHeight,wallX,wallNormal,reflect,galleryCollision,roofBounce,STANDARD_SERVE} from './court-geometry.js';
 import {opponentIntercept,opponentCanContact,openingThreat} from './opponent.js';
 import {serviceBall,servicePosition,SERVE_TYPES,chooseComputerServe,canReturnService} from './serves.js';
@@ -158,7 +158,7 @@ function renderTutorial(){const key=tutorial.active?`${tutorial.index}:${tutoria
 function updateCourtPanels(){renderTutorial();if(tutorial.active){tutorial.observe({x:players[0].g.position.x,z:players[0].g.position.z,draw:stroke.draw,contactStarted:stroke.contactStarted});renderTutorial();if(tutorial.done&&mode==='between')serveWait=999;}lessonMarker.visible=tutorial.active&&tutorial.step.id==='move'&&!tutorial.done;$('#tutorialTargetLabel').hidden=!lessonMarker.visible;if(lessonMarker.visible){const at=lessonMarker.position.clone().project(camera);$('#tutorialTargetLabel').style.left=((at.x*.5+.5)*innerWidth)+'px';$('#tutorialTargetLabel').style.top=((-at.y*.5+.5)*innerHeight-12)+'px';}
 $('#serveHere').disabled=paused||pauseModal||(tutorial.active&&tutorial.step.id==='serve'&&!tutorial.serveChosen);}
 $('#tutorialIntro').onclick=beginTutorial;$('#tutorialHelp').onclick=beginTutorial;$('#tutorialNext').onclick=()=>{if(tutorial.step.id==='complete'){endTutorial(true);return;}if(tutorial.next())tutorialStepSetup();};$('#tutorialRetry').onclick=()=>{tutorial.resetStep();tutorialStepSetup();};$('#tutorialExit').onclick=()=>endTutorial(false);$('#serveHere').onclick=()=>{if(!paused&&!pauseModal&&(!tutorial.active||tutorial.serveChosen))requestServe();};
-function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth/innerHeight<.85?47:44;camera.updateProjectionMatrix();}window.addEventListener('resize',resize);resize();updateCalibration();updateEnergyUI();if(practice)match.servicePlayer=0;resetPlayers();updateUI();$('#action').textContent=calibration.active?'Start calibration':practice?'Start practice':'Start match';ballMesh.visible=false;trail.visible=false;
+function resize(){if(pointReplay?.isOpen){pointReplay.resize();return;}renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth/innerHeight<.85?47:44;camera.updateProjectionMatrix();}window.addEventListener('resize',resize);resize();updateCalibration();updateEnergyUI();if(practice)match.servicePlayer=0;resetPlayers();updateUI();$('#action').textContent=calibration.active?'Start calibration':practice?'Start practice':'Start match';ballMesh.visible=false;trail.visible=false;
 function animate(t){requestAnimationFrame(animate);const realDt=Math.min((t-lastTime)/1000,.06)||.016;lastTime=t;const active=!paused&&!pauseModal,dt=active?realDt*pace:0;if(pointReplay?.isOpen){pointReplay.tick(realDt);renderer.render(scene,pointReplay.camera);return;}
  playAnalytics.tick(realDt,active&&mode==='rally'&&!document.hidden);const side=humanSide(),portrait=innerWidth/innerHeight<.85,wanted=framing();camera.position.lerp(wanted,1-Math.exp(-realDt*3));const zoom=courtZoom(displaySize,innerWidth,innerHeight,view);if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix();}camera.lookAt(0,selectedCourt==='22'&&view!=='overview'?.9:0,courtAim(side,portrait,zoom));energyClock+=realDt;if(energyClock>.2){updateEnergyUI();energyClock=0;}
  court.setView(view);court.setEndView(Math.sign(camera.position.z)||side);
@@ -198,7 +198,7 @@ const tournamentUI=setupTournamentUI({storage:localStorage,getHuman:()=>$('#huma
  calibration.cancel();updateCalibration();$('#humanPlayer').value=fixture.human;$('#computerPlayer').value=fixture.opponent;$('#humanPlayer').dispatchEvent(new Event('change'));$('#computerPlayer').dispatchEvent(new Event('change'));$('#decidingSetAtTwoAll').checked=fixture.config.decidingSetAtTwoAll;$('#noAd').checked=fixture.config.noAd;$('#bestOf').value=String(fixture.config.bestOf);chooseCourt(fixture.court);practice=false;paused=false;pauseModal=false;$('#pause').textContent='Ⅱ';start();tournamentMatchId=fixture.id;$('#courtSelect').disabled=true;
  }});
 function showVictory(completed,opponent){playAnalytics.complete();tournamentVictory=!!tournamentMatchId;if(tournamentMatchId){tournamentUI.complete(tournamentMatchId,completed);tournamentMatchId=null;}showMatchVictory(completed,opponent);$('#victoryReplay').textContent=tournamentVictory?'View tournament bracket':'Play another match';if(tournamentVictory){$('#victoryTag').textContent='TOURNAMENT MATCH COMPLETE';$('#victoryDetail').textContent+=' Open the bracket for your next round or the final results.';}}
-pointReplay=setupPointReplay({scene,players,ballMesh,shadow,court,hideObjects:[trail,chaseMarker,lessonMarker],onOpen:()=>{const state={pauseModal};pauseModal=true;stroke.reset();return state;},onClose:state=>{pauseModal=state.pauseModal;lastTime=performance.now();court.setView(view);court.setEndView(Math.sign(camera.position.z)||humanSide());court.updateImpacts?.(0);}});
+pointReplay=setupPointReplay({scene,players,ballMesh,shadow,court,hideObjects:[trail,chaseMarker,lessonMarker],onOpen:()=>{const state={pauseModal};pauseModal=true;stroke.reset();return state;},onResize:({width,height})=>renderer.setSize(width,height),onClose:state=>{pauseModal=state.pauseModal;resize();lastTime=performance.now();court.setView(view);court.setEndView(Math.sign(camera.position.z)||humanSide());court.updateImpacts?.(0);}});
 openSession();
 requestAnimationFrame(animate);
 
