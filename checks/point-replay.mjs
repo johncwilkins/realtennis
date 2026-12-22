@@ -28,24 +28,24 @@ let stopped=false;keyHandler({code:'Escape',target:new Element(),preventDefault(
 // point transitions, energy, analytics, AI and all live player animation.
 const source=fs.readFileSync(new URL('../dist/game.js',import.meta.url),'utf8'),prefix=source.slice(source.indexOf('function animate('),source.indexOf(' playAnalytics.tick('));let rendered=0,ticked=0;const context={requestAnimationFrame(){},lastTime:0,paused:false,pauseModal:false,pace:1,pointReplay:{isOpen:true,tick(){ticked++;},camera:{}},renderer:{render(){rendered++;}},scene};const animate=Function('ctx','with(ctx){'+prefix+'throw Error("live simulation reached");};return animate;}')(context);animate(100);assert.equal(ticked,1);assert.equal(rendered,1);
 const html=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');for(const id of ['replayLastPoint','victoryPointReplay','pointReplay','replayTime','replaySpeed'])assert.ok(html.includes(`id="${id}"`));
-// Abrupt wall/roof changes in the fit must not snap the spectator camera.
-// Exercise the production UI at 60 Hz, including camera switches and a seek.
+// End cameras must remain completely still throughout an entire point.
 ui.begin({court:'9'});
 for(let i=0;i<90;i++){
  const side=Math.floor(i/10)%2?1:-1;
- players[0].g.position.set(3,0,C.halfLength-.55);
- players[1].g.position.set(-2,0,-C.endRoofInner+.55);
+ players[0].g.position.set(3,0,C.halfLength-.55);players[1].g.position.set(-2,0,-C.endRoofInner+.55);
  ballMesh.position.set(side*3,i%10===0?5:1,side*(C.halfLength-.25));ui.capture(.04);
 }
-ui.finish('Camera continuity');ui.capture(.04);ui.open();
+ui.finish('Spectator cameras');ui.capture(.04);ui.open();
 for(const button of views){
- button.onclick();
+ $('#replayTime').value='0';$('#replayTime').oninput();button.onclick();$('#replayPlay').onclick();
+ const rotation=ui.camera.quaternion.clone(),position=ui.camera.position.clone(),fov=ui.camera.fov;let moved=false;
  for(let i=0;i<180;i++){
-  if(i===60){$('#replayTime').value='2';$('#replayTime').oninput();}
-  const rotation=ui.camera.quaternion.clone(),fov=ui.camera.fov;ui.tick(1/60);
-  assert.ok(rotation.angleTo(ui.camera.quaternion)<=.9/60+1e-6,'camera rotation has a bounded speed through wall bounces and seeks');
-  assert.ok(Math.abs(ui.camera.fov-fov)<=24/60+1e-6,'camera zoom never snaps');
+  const previous=ui.camera.quaternion.clone();ui.tick(1/60);
+  assert.ok(ui.camera.position.equals(position),'spectators stay in their seats');assert.equal(ui.camera.fov,fov,'no automatic zoom');
+  if(button.dataset.replayView!=='gallery')assert.ok(ui.camera.quaternion.equals(rotation),'end/overhead view is stationary');
+  else{assert.ok(previous.angleTo(ui.camera.quaternion)<.3,'gallery pan eases towards the ball');if(rotation.angleTo(ui.camera.quaternion)>.01)moved=true;}
  }
+ if(button.dataset.replayView==='gallery')assert.ok(moved,'side gallery follows play');
 }
 ui.close();ui.clear();
 delete globalThis.window;delete globalThis.document;

@@ -15,10 +15,10 @@ export class PointRecorder{
  capture(dt,pose,extra={}){const c=this.current;if(!c)return false;c.clock+=Math.max(0,dt);if(c.clock<c.next&&!this.pending)return false;c.frames.push({t:c.clock,pose:typeof pose==='function'?pose():pose,...extra});c.next=(Math.floor(c.clock/this.interval)+1)*this.interval;while(c.frames.length>2&&c.clock-c.frames[0].t>this.maxSeconds)c.frames.shift();if(!this.pending)return false;const offset=c.frames[0].t;this.last={base:c.base,meta:c.meta,frames:c.frames.map(f=>({...f,t:f.t-offset})),duration:c.clock-offset,label:this.pending,trimmed:offset>this.interval*2};this.current=null;this.pending=null;return true;}
 }
 export function replaySample(clip,time){const frames=clip.frames,t=Math.max(0,Math.min(clip.duration,time));let lo=0,hi=frames.length-1;while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(frames[mid].t<=t)lo=mid;else hi=mid-1;}const a=frames[lo],b=frames[Math.min(lo+1,frames.length-1)],blend=b.t>a.t?(t-a.t)/(b.t-a.t):0;return {a,b,blend:Math.max(0,Math.min(1,blend))};}
+// Fixed spectator viewpoints; only the side gallery follows the rally.
 export function replayCamera(view,ball={x:0,y:1,z:0}){
- const aim=[ball.x*.35,Math.max(.9,Math.min(2.7,ball.y*.4+.7)),Math.max(-4,Math.min(4,ball.z*.3))];
  if(view==='overhead')return {position:[(C.roofOuterX+5)/2,34,(C.halfLength-C.endRoofInner)/2],target:[(C.roofOuterX+5)/2,0,(C.halfLength-C.endRoofInner)/2],up:[0,0,-1],fov:50,end:0,overview:true};
- if(view==='gallery')return {anchor:'gallery',position:[C.roofInnerX+.45,2.55,GALLERIES.find(g=>g.z>0).z],target:[Math.max(-4,ball.x),Math.max(.7,Math.min(3,ball.y)),ball.z],up:[0,1,0],fov:96,end:0,overview:false};
- if(view==='grille')return {position:[C.grille.x,2.55,-C.endRoofInner+.18],target:aim,up:[0,1,0],fov:88,end:0,overview:false};
- return {position:[C.dedans.x,2.45,C.halfLength-.18],target:aim,up:[0,1,0],fov:88,end:0,overview:false};
+ if(view==='gallery')return {position:[C.roofInnerX+.45,1.7,GALLERIES.find(g=>g.z>0).z],target:[Math.max(-4,ball.x),Math.max(.7,Math.min(3,ball.y)),ball.z],up:[0,1,0],fov:96,end:0,overview:false};
+ if(view==='grille')return {position:[C.grille.x,2.05,-C.endRoofInner+.18],target:[0,1,0],up:[0,1,0],fov:88,end:0,overview:false};
+ return {position:[C.dedans.x,1.85,C.halfLength-.18],target:[0,1,0],up:[0,1,0],fov:88,end:0,overview:false};
 }

@@ -1,4 +1,4 @@
-import {setupPointReplay} from './replay-ui.js?v=smooth-replay-20261222';
+import {setupPointReplay} from './replay-ui.js?v=spectator-replay-20261222';
 let pointReplay=null;
 import {chaseLeaveDecision} from './chase-defence.js';
 import {PlayAnalytics} from './play-analytics.js';
@@ -27,7 +27,7 @@ import {fistPump,showVictory as showMatchVictory} from './celebration.js';
 import {saveCourtScheme} from './court-schemes.js';
 import {Match} from './rules.js?v=five-all-20261213';
 import {SoftwareRenderer} from './software.js';
-import {buildCourt} from './court.js?v=smooth-replay-20261222';
+import {buildCourt} from './court.js?v=spectator-replay-20261222';
 import {COURT as C,playDepth,sideRoofHeight,endRoofHeight,wallX,wallNormal,reflect,galleryCollision,roofBounce,STANDARD_SERVE} from './court-geometry.js';
 import {opponentIntercept,opponentCanContact,openingThreat} from './opponent.js';
 import {serviceBall,servicePosition,SERVE_TYPES,chooseComputerServe,canReturnService} from './serves.js';
