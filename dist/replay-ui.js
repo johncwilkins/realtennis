@@ -1,5 +1,5 @@
 import * as THREE from './three.module.js';
-import {PointRecorder,poseNodes,readPose,packPose,unpackPose,applyPose,replaySample,replayCamera} from './point-replay.js';
+import {PointRecorder,poseNodes,readPose,packPose,unpackPose,applyPose,replaySample,replayCamera} from './point-replay.js?v=replay-framing-20261222';
 const $=s=>document.querySelector(s),clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 export function setupPointReplay({scene,players,ballMesh,shadow,hideObjects=[],court,onOpen,onClose}){
  const recorder=new PointRecorder(),roots=[...players.map(p=>p.g),ballMesh,shadow],nodes=poseNodes(roots),camera=new THREE.PerspectiveCamera(88,1,.04,150);

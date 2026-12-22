@@ -1,4 +1,4 @@
-import {setupPointReplay} from './replay-ui.js';
+import {setupPointReplay} from './replay-ui.js?v=replay-framing-20261222';
 let pointReplay=null;
 import {chaseLeaveDecision} from './chase-defence.js';
 import {PlayAnalytics} from './play-analytics.js';
